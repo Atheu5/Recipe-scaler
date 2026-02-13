@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recipe Scaler</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            min-height: 100vh;
+            padding: 30px 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 25px;
+            padding: 40px 35px;
+            box-shadow: 0 25px 70px rgba(0,0,0,0.3);
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+        
+        .header-icon {
+            font-size: 3.5em;
+            margin-bottom: 10px;
+        }
+        
+        h1 {
+            color: #333;
+            font-size: 2.5em;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 1.1em;
+        }
+        
+        .recipe-info {
+            background: linear-gradient(145deg, #f8f9fa, #e9ecef);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        .input-group:last-child {
+            margin-bottom: 0;
+        }
+        
+        label {
+            display: block;
+            color: #555;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+        
+        input[type="text"],
+        input[type="number"],
+        textarea {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+        
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #fa709a;
+            box-shadow: 0 0 0 3px rgba(250, 112, 154, 0.1);
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+            line-height: 1.6;
+        }
+        
+        .servings-adjuster {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            border: 3px solid #fa709a;
+            margin-bottom: 30px;
+        }
+        
+        .servings-label {
+            text-align: center;
+            color: #333;
+            font-weight: 700;
+            font-size: 1.1em;
+            margin-bottom: 15px;
+        }
+        
+        .servings-controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+        }
+        
+        .serving-btn {
+            width: 50px;
+            height: 50px;
+            border: none;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            color: white;
+            font-size: 1.8em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(250, 112, 154, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .serving-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(250, 112, 154, 0.4);
+        }
+        
+        .serving-btn:active {
+            transform: scale(1.05);
+        }
+        
+        .serving-display {
+            font-size: 3em;
+            font-weight: 800;
+            color: #fa709a;
+            min-width: 100px;
+            text-align: center;
+        }
+        
+        .scale-indicator {
+            text-align: center;
+            margin-top: 12px;
+            color: #666;
+            font-size: 0.95em;
+        }
+        
+        .scale-factor {
+            font-weight: 700;
+            color: #fa709a;
+        }
+        
+        .ingredients-section {
+            margin-bottom: 30px;
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .section-title {
+            color: #333;
+            font-size: 1.5em;
+            font-weight: 700;
+        }
+        
+        .ingredient-item {
+            background: #f8f9fa;
+            padding: 15px 18px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            display: grid;
+            grid-template-columns: 100px 120px 1fr auto;
+            gap: 12px;
+            align-items: center;
+            transition: all 0.3s;
+        }
+        
+        .ingredient-item:hover {
+            background: #e9ecef;
+            transform: translateX(3px);
+        }
+        
+        .ingredient-input {
+            padding: 10px 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 0.95em;
+        }
+        
+        .ingredient-input:focus {
+            border-color: #fa709a;
+            box-shadow: 0 0 0 2px rgba(250, 112, 154, 0.1);
+        }
+        
+        .ingredient-amount {
+            font-weight: 700;
+            color: #fa709a;
+            font-size: 1.1em;
+        }
+        
+        .ingredient-name {
+            color: #333;
+            font-size: 1em;
+        }
+        
+        .delete-ingredient {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85em;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        
+        .delete-ingredient:hover {
+            background: #c0392b;
+            transform: scale(1.05);
+        }
+        
+        .add-ingredient-form {
+            background: #e8f4fd;
+            border: 2px dashed #3498db;
+            padding: 20px;
+            border-radius: 12px;
+            display: grid;
+            grid-template-columns: 100px 120px 1fr auto;
+            gap: 12px;
+            align-items: end;
+            margin-top: 15px;
+        }
+        
+        .btn {
+            padding: 14px 30px;
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 1em;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%);
+            box-shadow: 0 4px 15px rgba(86, 171, 47, 0.3);
+        }
+        
+        .btn-success:hover {
+            box-shadow: 0 6px 20px rgba(86, 171, 47, 0.4);
+        }
+        
+        .btn-block {
+            width: 100%;
+            padding: 16px;
+            font-size: 1.1em;
+        }
+        
+        .actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+            font-style: italic;
+        }
+        
+        .scaled-recipe {
+            background: linear-gradient(145deg, #e8f8f5, #d5f4e6);
+            border: 3px solid #27ae60;
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 30px;
+            display: none;
+        }
+        
+        .scaled-recipe.show {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .scaled-header {
+            color: #27ae60;
+            font-size: 1.8em;
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .scaled-info {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .scaled-info p {
+            margin-bottom: 8px;
+            color: #555;
+        }
+        
+        .scaled-info strong {
+            color: #333;
+        }
+        
+        .scaled-ingredients {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        
+        .scaled-ingredient {
+            padding: 12px;
+            border-bottom: 1px solid #ecf0f1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .scaled-ingredient:last-child {
+            border-bottom: none;
+        }
+        
+        .notification {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%);
+            color: white;
+            padding: 16px 24px;
+            border-radius: 50px;
+            font-weight: 600;
+            box-shadow: 0 8px 25px rgba(86, 171, 47, 0.4);
+            z-index: 1000;
+            display: none;
+            animation: slideInRight 0.3s ease;
+        }
+        
+        .notification.show {
+            display: block;
+        }
+        
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 30px 20px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+            
+            .ingredient-item,
+            .add-ingredient-form {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+            
+            .actions {
+                grid-template-columns: 1fr;
+            }
+            
+            .servings-controls {
+                gap: 15px;
+            }
+            
+            .serving-display {
+                font-size: 2.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-icon">🍳</div>
+            <h1>Recipe Scaler</h1>
+            <p class="subtitle">Adjust your recipes for any serving size</p>
+        </header>
+        
+        <div class="recipe-info">
+            <div class="input-group">
+                <label for="recipeName">Recipe Name</label>
+                <input type="text" id="recipeName" placeholder="e.g., Chocolate Chip Cookies">
+            </div>
+            
+            <div class="input-group">
+                <label for="recipeNotes">Notes (optional)</label>
+                <textarea id="recipeNotes" placeholder="Any special instructions or notes..."></textarea>
+            </div>
+            
+            <div class="input-group">
+                <label for="originalServings">Original Recipe Servings</label>
+                <input type="number" id="originalServings" value="4" min="1" onchange="updateScale()">
+            </div>
+        </div>
+        
+        <div class="servings-adjuster">
+            <div class="servings-label">Adjust Servings</div>
+            <div class="servings-controls">
+                <button class="serving-btn" onclick="decreaseServings()">−</button>
+                <div class="serving-display" id="targetServings">4</div>
+                <button class="serving-btn" onclick="increaseServings()">+</button>
+            </div>
+            <div class="scale-indicator">
+                Scale Factor: <span class="scale-factor" id="scaleFactor">1.0x</span>
+            </div>
+        </div>
+        
+        <div class="ingredients-section">
+            <div class="section-header">
+                <h2 class="section-title">Ingredients</h2>
+            </div>
+            
+            <div id="ingredientsList"></div>
+            
+            <div class="add-ingredient-form">
+                <div>
+                    <label style="font-size: 0.85em; margin-bottom: 5px;">Amount</label>
+                    <input type="number" class="ingredient-input" id="newAmount" placeholder="2" step="0.01" min="0">
+                </div>
+                <div>
+                    <label style="font-size: 0.85em; margin-bottom: 5px;">Unit</label>
+                    <input type="text" class="ingredient-input" id="newUnit" placeholder="cups">
+                </div>
+                <div>
+                    <label style="font-size: 0.85em; margin-bottom: 5px;">Ingredient</label>
+                    <input type="text" class="ingredient-input" id="newIngredient" placeholder="flour">
+                </div>
+                <div>
+                    <label style="font-size: 0.85em; margin-bottom: 5px;">&nbsp;</label>
+                    <button class="btn" onclick="addIngredient()">Add</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="actions">
+            <button class="btn btn-success btn-block" onclick="calculateScaledRecipe()">Calculate Scaled Recipe</button>
+            <button class="btn btn-block" onclick="resetRecipe()">Reset All</button>
+        </div>
+        
+        <div class="scaled-recipe" id="scaledRecipe">
+            <h3 class="scaled-header">📋 Scaled Recipe</h3>
+            <div class="scaled-info">
+                <p><strong>Recipe:</strong> <span id="displayRecipeName"></span></p>
+                <p><strong>Servings:</strong> <span id="displayServings"></span></p>
+                <p><strong>Scale Factor:</strong> <span id="displayScaleFactor"></span></p>
+                <p id="displayNotes" style="display: none;"><strong>Notes:</strong> <span id="displayNotesText"></span></p>
+            </div>
+            <div class="scaled-ingredients" id="scaledIngredientsList"></div>
+            <button class="btn btn-success btn-block" style="margin-top: 20px;" onclick="copyRecipe()">Copy to Clipboard</button>
+        </div>
+    </div>
+    
+    <div class="notification" id="notification"></div>
+    <script>
+        let ingredients = [];
+        let originalServings = 4;
+        let targetServings = 4;
+        // Add some sample ingredients on load
+        function loadSampleRecipe() {
+            ingredients = [
+                { amount: 2, unit: 'cups', name: 'all-purpose flour' },
+                { amount: 1, unit: 'cup', name: 'sugar' },
+                { amount: 0.5, unit: 'cup', name: 'butter' },
+                { amount: 2, unit: '', name: 'eggs' },
+                { amount: 1, unit: 'tsp', name: 'vanilla extract' },
+                { amount: 1, unit: 'tsp', name: 'baking powder' }
+            ];
+            document.getElementById('recipeName').value = 'Classic Sugar Cookies';
+            renderIngredients();
+        }
+        function renderIngredients() {
+            const container = document.getElementById('ingredientsList');
+            
+            if (ingredients.length === 0) {
+                container.innerHTML = '<div class="empty-state">No ingredients yet. Add your first ingredient below!</div>';
+                return;
+            }
+            
+            container.innerHTML = ingredients.map((ing, index) => `
+                <div class="ingredient-item">
+                    <div class="ingredient-amount">${formatAmount(ing.amount)}</div>
+                    <div style="color: #666; font-weight: 600;">${ing.unit}</div>
+                    <div class="ingredient-name">${ing.name}</div>
+                    <button class="delete-ingredient" onclick="deleteIngredient(${index})">Delete</button>
+                </div>
+            `).join('');
+        }
+        function formatAmount(amount) {
+            // Convert decimals to fractions for common values
+            const fractions = {
+                0.125: '⅛',
+                0.25: '¼',
+                0.333: '⅓',
+                0.5: '½',
+                0.666: '⅔',
+                0.75: '¾'
+            };
+            
+            const whole = Math.floor(amount);
+            const decimal = amount - whole;
+            
+            // Check if decimal matches a common fraction
+            for (const [dec, frac] of Object.entries(fractions)) {
+                if (Math.abs(decimal - parseFloat(dec)) < 0.01) {
+                    return whole > 0 ? `${whole} ${frac}` : frac;
+                }
+            }
+            
+            // Otherwise return as decimal
+            return amount % 1 === 0 ? amount.toString() : amount.toFixed(2);
+        }
+        function addIngredient() {
+            const amount = parseFloat(document.getElementById('newAmount').value);
+            const unit = document.getElementById('newUnit').value.trim();
+            const name = document.getElementById('newIngredient').value.trim();
+            
+            if (!amount || amount <= 0) {
+                showNotification('Please enter a valid amount');
+                return;
+            }
+            
+            if (!name) {
+                showNotification('Please enter an ingredient name');
+                return;
+            }
+            
+            ingredients.push({ amount, unit, name });
+            
+            // Clear inputs
+            document.getElementById('newAmount').value = '';
+            document.getElementById('newUnit').value = '';
+            document.getElementById('newIngredient').value = '';
+            
+            renderIngredients();
+            showNotification('Ingredient added!');
+        }
+        function deleteIngredient(index) {
+            ingredients.splice(index, 1);
+            renderIngredients();
+            showNotification('Ingredient removed');
+        }
+        function increaseServings() {
+            targetServings++;
+            updateDisplay();
+        }
+        function decreaseServings() {
+            if (targetServings > 1) {
+                targetServings--;
+                updateDisplay();
+            }
+        }
+        function updateScale() {
+            originalServings = parseInt(document.getElementById('originalServings').value) || 1;
+            updateDisplay();
+        }
+        function updateDisplay() {
+            document.getElementById('targetServings').textContent = targetServings;
+            const scaleFactor = targetServings / originalServings;
+            document.getElementById('scaleFactor').textContent = scaleFactor.toFixed(2) + 'x';
+        }
+        function calculateScaledRecipe() {
+            const recipeName = document.getElementById('recipeName').value.trim() || 'Untitled Recipe';
+            const notes = document.getElementById('recipeNotes').value.trim();
+            
+            if (ingredients.length === 0) {
+                showNotification('Please add at least one ingredient');
+                return;
+            }
+            
+            const scaleFactor = targetServings / originalServings;
+            
+            // Update display
+            document.getElementById('displayRecipeName').textContent = recipeName;
+            document.getElementById('displayServings').textContent = targetServings;
+            document.getElementById('displayScaleFactor').textContent = scaleFactor.toFixed(2) + 'x';
+            
+            if (notes) {
+                document.getElementById('displayNotes').style.display = 'block';
+                document.getElementById('displayNotesText').textContent = notes;
+            } else {
+                document.getElementById('displayNotes').style.display = 'none';
+            }
+            
+            // Calculate scaled ingredients
+            const scaledList = document.getElementById('scaledIngredientsList');
+            scaledList.innerHTML = ingredients.map(ing => {
+                const scaledAmount = ing.amount * scaleFactor;
+                return `
+                    <div class="scaled-ingredient">
+                        <span style="color: #555;">${ing.name}</span>
+                        <span style="font-weight: 700; color: #27ae60;">
+                            ${formatAmount(scaledAmount)} ${ing.unit}
+                        </span>
+                    </div>
+                `;
+            }).join('');
+            
+            // Show scaled recipe
+            document.getElementById('scaledRecipe').classList.add('show');
+            
+            // Scroll to result
+            document.getElementById('scaledRecipe').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            
+            showNotification('Recipe scaled successfully!');
+        }
+        function copyRecipe() {
+            const recipeName = document.getElementById('displayRecipeName').textContent;
+            const servings = document.getElementById('displayServings').textContent;
+            const scaleFactor = document.getElementById('displayScaleFactor').textContent;
+            const notes = document.getElementById('recipeNotes').value.trim();
+            
+            let text = `${recipeName}\n`;
+            text += `Servings: ${servings} (scaled by ${scaleFactor})\n\n`;
+            
+            if (notes) {
+                text += `Notes: ${notes}\n\n`;
+            }
+            
+            text += 'Ingredients:\n';
+            
+            const scaledFactor = targetServings / originalServings;
+            ingredients.forEach(ing => {
+                const scaledAmount = ing.amount * scaledFactor;
+                text += `- ${formatAmount(scaledAmount)} ${ing.unit} ${ing.name}\n`;
+            });
+            
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(text).then(() => {
+                    showNotification('Recipe copied to clipboard!');
+                });
+            } else {
+                showNotification('Copy not supported on this browser');
+            }
+        }
+        function resetRecipe() {
+            if (confirm('Are you sure you want to reset everything?')) {
+                ingredients = [];
+                originalServings = 4;
+                targetServings = 4;
+                document.getElementById('recipeName').value = '';
+                document.getElementById('recipeNotes').value = '';
+                document.getElementById('originalServings').value = '4';
+                document.getElementById('scaledRecipe').classList.remove('show');
+                renderIngredients();
+                updateDisplay();
+                showNotification('Recipe reset');
+            }
+        }
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+        // Initialize
+        window.onload = function() {
+            loadSampleRecipe();
+            updateDisplay();
+        };
+    </script>
+</body>
+</html>
